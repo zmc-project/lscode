@@ -1,0 +1,64 @@
+#!/bin/sh
+# lscode-scip-clang: завантаження scip-clang (Indexer C/C++) фіксованої версії з перевіркою sha256 (DR-50).
+# Пакет лише amd64 — готовий бінарник є тільки під x86_64.
+# Оновлення scip-clang = змінити VERSION і SHA256 нижче, прогнати тести, випустити пакети.
+set -e
+
+SCIP_CLANG_VERSION=0.4.1
+SCIP_CLANG_SHA256=a434d26a079fd80e1996ba79276cb1ef86b2b2ad28b13e24386285db32c59046
+SCIP_CLANG_URL="https://github.com/sourcegraph/scip-clang/releases/download/v${SCIP_CLANG_VERSION}/scip-clang-x86_64-linux"
+
+DIR=/usr/lib/lscode
+DEST="$DIR/scip-clang"
+STAMP="$DIR/scip-clang.version"
+
+install_scip_clang() {
+    # та сама версія вже стоїть — не завантажувати повторно
+    if [ -x "$DEST" ] && [ "$(cat "$STAMP" 2>/dev/null)" = "$SCIP_CLANG_VERSION $SCIP_CLANG_SHA256" ]; then
+        return 0
+    fi
+
+    # проксі з налаштувань apt, якщо в оточенні його немає
+    if [ -z "${https_proxy:-}" ] && [ -z "${HTTPS_PROXY:-}" ]; then
+        APT_PROXY=
+        eval "$(apt-config shell APT_PROXY Acquire::https::Proxy)"
+        [ -n "$APT_PROXY" ] || eval "$(apt-config shell APT_PROXY Acquire::http::Proxy)"
+        case "$APT_PROXY" in
+            http://*|https://*) export https_proxy="$APT_PROXY" ;;
+        esac
+    fi
+
+    mkdir -p "$DIR"
+    tmp=$(mktemp "$DIR/.scip-clang.XXXXXX")
+    echo "lscode: downloading scip-clang v$SCIP_CLANG_VERSION (~150 MB)…"
+    if ! curl -fsSL --retry 3 -o "$tmp" "$SCIP_CLANG_URL"; then
+        rm -f "$tmp"
+        echo "lscode: cannot download $SCIP_CLANG_URL" >&2
+        echo "lscode: to retry: sudo dpkg --configure -a" >&2
+        exit 1
+    fi
+    if ! echo "$SCIP_CLANG_SHA256  $tmp" | sha256sum -c --status -; then
+        rm -f "$tmp"
+        echo "lscode: the sha256 of the downloaded scip-clang does not match" >&2
+        exit 1
+    fi
+    chmod 0755 "$tmp"
+    mv -f "$tmp" "$DEST"
+    echo "$SCIP_CLANG_VERSION $SCIP_CLANG_SHA256" > "$STAMP"
+}
+
+case "$1" in
+    configure)
+        install_scip_clang
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

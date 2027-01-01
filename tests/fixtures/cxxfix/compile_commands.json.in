@@ -1,0 +1,38 @@
+[
+ {
+  "directory": "@ROOT@",
+  "file": "src/shape.cpp",
+  "arguments": [
+   "c++",
+   "-std=c++17",
+   "-c",
+   "src/shape.cpp",
+   "-o",
+   "build/shape.o"
+  ]
+ },
+ {
+  "directory": "@ROOT@",
+  "file": "src/main.cpp",
+  "arguments": [
+   "c++",
+   "-std=c++17",
+   "-c",
+   "src/main.cpp",
+   "-o",
+   "build/main.o"
+  ]
+ },
+ {
+  "directory": "@ROOT@",
+  "file": "src/broken.cpp",
+  "arguments": [
+   "c++",
+   "-std=c++17",
+   "-c",
+   "src/broken.cpp",
+   "-o",
+   "build/broken.o"
+  ]
+ }
+]

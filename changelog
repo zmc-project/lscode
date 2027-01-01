@@ -1,0 +1,72 @@
+0.4.2 2027-01-01T16:49 4edf698
+    * new: The README tells how to install lscode, describe a project, connect an editor and build from source.
+    * fix: Navigation and completion no longer fail with "mdb_txn_begin: Invalid argument" after indexing
+      on a busy machine; before, only a restart or a new full indexing helped.
+    * fix: After .lscode/ is deleted while lscode is running, the client is told again when indexing ends.
+    * fix: The client no longer gets a false "interrupted" error at the moment indexing ends.
+
+0.4.1 2027-01-01T16:04
+    * new: The source code is published on GitHub, at zmc-project/lscode, under the MIT license.
+    * changed: The maintainer of the packages is ZMC Project <zmc@svami.in.ua>.
+
+0.4.0 2027-01-01T15:16
+    * new feature: A client can keep the Index fresh by itself: lscode.changes tells how many lines changed on disk
+      since the last indexing, and lscode.reindex with {"changed": true} indexes exactly what has changed.
+    * changed: The package depends on git; without git indexing still works, but changes cannot be counted.
+    * An Index from 0.3.0 still works, and changes are counted after the first indexing with 0.4.0.
+
+0.3.0 2026-12-26T11:14
+    * new feature: Project documentation is indexed: go to definition and hover on a mention such as DR-58 or
+      SPEC 7.2 in code open the decision or section, and references show every place that mentions it.
+    * new: The package ships a prompt, /usr/share/lscode/prompt.md, for an AI agent that writes .lscode.json.
+    * new: The Index state shows how many files of each kind are indexed, how long indexing took and its warnings.
+    * changed: .lscode.json accepts only paths inside the project root, and an absolute path or .. is an error;
+      use a symlink for anything outside.
+    * changed: A compdb that leads to no project file fails the indexing request at once, and a compdb with some
+      files missing gives a warning.
+    * changed: All messages of lscode are in English.
+    * changed: The Index format changed, so an old Index reports none and needs a full reindex.
+    * fix: Structs and functions from a header shared by C and C++ no longer lose their definition at random
+      after indexing.
+
+0.2.1 2026-11-18T15:42
+    * fix: Go to definition, hover and references work in C++ on functions, structs and variables declared
+      with C linkage (extern "C") and defined in C files.
+    * fix: Go to implementation in Rust finds impl blocks in other modules and crates, on the trait,
+      on the type and on a trait method.
+    * fix: Member completion after a variable works in code written after the last indexing,
+      when the variable is defined above in the same function.
+    * fix: Completion after crate::, <crate>:: and Self:: in Rust offers the crate's or the type's items.
+    * changed: An empty compdb fails C/C++ indexing with an error instead of indexing nothing.
+    * changed: .lscode/tmp/ is emptied after indexing, and repeated lines in index.log are collapsed.
+    * changed: The Index format changed, so an old Index reports none and needs a full reindex.
+
+0.2.0 2026-11-18T00:40
+    * changed: lscode is started in the project root without arguments and serves exactly that directory;
+      the client describes what to index in .lscode.json.
+    * changed: Indexing runs only when the client asks with lscode.reindex, for the whole project or for changed
+      files, and lscode reindexes only the affected crate, translation unit or file.
+    * changed: The Index lives in .lscode/ in the project root, which git ignores.
+    * changed: Positions are UTF-8 only, and a client that does not offer utf-8 is refused at initialize.
+    * changed: Completion reads the typed line from didChange before each request and no longer tracks open files.
+    * changed: Go to definition and member completion return nothing when the Index has no answer instead of guessing.
+    * new: The initialize response tells whether the Index exists, when it was last updated and the last indexing error.
+    * removed: Build wrapping (lscode cargo build, pipe), build diagnostics, the lscode status and index commands,
+      document outline and recently used items in Completion are gone.
+    * The integration guide in doc/integration.md describes everything a client has to do.
+
+0.1.0-1 2026-11-17T14:07
+    * The project documents (PRD, SPEC, tech notes) now live in doc/.
+    * Notes on the client-driven server model record how the editor starts lscode and requests indexing.
+
+0.1.0 2026-11-17T12:30
+    * new feature: lscode serves C, C++ and Rust over LSP from a prebuilt Index:
+      go to definition, references, hover, implementations, outline and workspace symbols.
+    * new feature: Completion offers at most five candidates by prefix, ranked members first,
+      then scope, recent, file, project and plain words.
+    * new feature: lscode wraps build commands (lscode cargo build, make | lscode pipe),
+      shows progress and problems, and publishes build diagnostics to the editor.
+    * new: lscode index refreshes the Index in the background after a Build, and the editor shows its progress.
+    * new: lscode status shows the Index state and the exact command to install a missing Indexer.
+    * new: The lscode-scip-clang package installs a pinned scip-clang for C/C++;
+      rust-analyzer is taken from the project's Rust toolchain.

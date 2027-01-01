@@ -1,0 +1,2 @@
+# Пакет навмисно без файлів: postinst завантажує scip-clang (DR-50)
+empty-binary-package

@@ -1,0 +1,42 @@
+Source: lscode
+Section: devel
+Priority: optional
+Maintainer: ZMC Project <zmc@svami.in.ua>
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/zmc-project/lscode
+Vcs-Browser: https://github.com/zmc-project/lscode
+Vcs-Git: https://github.com/zmc-project/lscode.git
+Build-Depends: debhelper-compat (= 13),
+               meson,
+               ninja-build,
+               pkgconf,
+               liblmdb-dev,
+               libjsoncpp-dev,
+               libxxhash-dev,
+               git
+
+Package: lscode
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, git
+Suggests: lscode-scip-clang, rust-analyzer
+Description: lightweight LSP server backed by a prebuilt index
+ One LSP server for C, C++ and Rust (more languages later) that answers
+ navigation and completion queries from an Index on disk instead of
+ keeping a live compiler model in memory. The client (editor) decides
+ when the Index is rebuilt and describes the project in .lscode.json;
+ lscode does exactly what it is asked and reports anything unclear as
+ an error. How to connect a client:
+ /usr/share/doc/lscode/integration.md.
+ .
+ Heavy Indexers are separate: install lscode-scip-clang for C/C++;
+ rust-analyzer comes from the project's Rust toolchain (rustup or Debian).
+
+Package: lscode-scip-clang
+Architecture: amd64
+Depends: lscode (= ${binary:Version}), curl, ca-certificates, ${misc:Depends}
+Description: C/C++ Indexer for lscode (downloads scip-clang)
+ Installs scip-clang, the SCIP Indexer for C and C++, for lscode.
+ scip-clang is not packaged in Debian, so postinst downloads a fixed
+ release from GitHub (sourcegraph/scip-clang), verifies its sha256 and
+ places it in /usr/lib/lscode/. Removing the package removes the binary.

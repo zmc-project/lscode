@@ -1,0 +1,22 @@
+#!/bin/sh
+# Прибирання scip-clang, який завантажив postinst: dpkg про ці файли не знає (DR-50).
+set -e
+
+DIR=/usr/lib/lscode
+
+case "$1" in
+    remove|purge)
+        rm -f "$DIR/scip-clang" "$DIR/scip-clang.version" "$DIR"/.scip-clang.*
+        rmdir "$DIR" 2>/dev/null || true
+        ;;
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        ;;
+    *)
+        echo "postrm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0
